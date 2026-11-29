@@ -12,6 +12,8 @@ final class UiSounds {
     private static int startupSound;
     private static int clickSound;
     private static boolean startupPending;
+    private static boolean startupLoaded;
+    private static boolean clickLoaded;
 
     private UiSounds() {}
 
@@ -27,9 +29,15 @@ final class UiSounds {
                 .build();
         pool.setOnLoadCompleteListener((soundPool, sampleId, status) -> {
             synchronized (UiSounds.class) {
-                if (status == 0 && sampleId == startupSound && startupPending) {
-                    startupPending = false;
-                    play(startupSound);
+                if (status != 0) return;
+                if (sampleId == startupSound) {
+                    startupLoaded = true;
+                    if (startupPending) {
+                        startupPending = false;
+                        play(startupSound);
+                    }
+                } else if (sampleId == clickSound) {
+                    clickLoaded = true;
                 }
             }
         });
@@ -40,7 +48,7 @@ final class UiSounds {
     static synchronized void playStartup(Context context) {
         if (!enabled(context)) return;
         init(context);
-        if (startupSound == 0) {
+        if (!startupLoaded) {
             startupPending = true;
             return;
         }
@@ -50,7 +58,7 @@ final class UiSounds {
     static synchronized void playClick(Context context) {
         if (!enabled(context)) return;
         init(context);
-        if (clickSound != 0) play(clickSound);
+        if (clickLoaded) play(clickSound);
     }
 
     private static boolean enabled(Context context) {
