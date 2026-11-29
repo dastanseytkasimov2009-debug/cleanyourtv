@@ -36,6 +36,8 @@ public final class LauncherSettingsActivity extends Activity {
     private final TextView[] clockChoices = new TextView[CLOCK_FORMATS.length];
     private TextView wallpaperChoice;
     private TextView animationsChoice;
+    private TextView soundsChoice;
+    private boolean uiSounds;
     private TextView advancedChoice;
     private TextView followThemeChoice;
     private TextView openOnStartChoice;
@@ -125,6 +127,13 @@ public final class LauncherSettingsActivity extends Activity {
         }
         wallpaperChoice = findViewById(R.id.wallpaperChoice);
         wallpaperChoice.setOnClickListener(v -> showWallpaperPicker());
+        uiSounds = choices.getBoolean(UiSounds.PREF_KEY, true);
+        soundsChoice = findViewById(R.id.soundsChoice);
+        soundsChoice.setOnClickListener(v -> {
+            uiSounds = !uiSounds;
+            choices.edit().putBoolean(UiSounds.PREF_KEY, uiSounds).apply();
+            refresh();
+        });
         animationsChoice = findViewById(R.id.animationsChoice);
         animationsChoice.setOnClickListener(v -> {
             animations = !animations;
@@ -305,6 +314,8 @@ public final class LauncherSettingsActivity extends Activity {
         for (int i = 0; i < clockChoices.length; i++) {
             clockChoices[i].setSelected(CLOCK_FORMATS[i].equals(clockFormat));
         }
+        soundsChoice.setText(getString(R.string.ui_sounds_state,
+                getString(uiSounds ? R.string.on : R.string.off)));
         animationsChoice.setText(getString(R.string.animations_state,
                 getString(animations ? R.string.on : R.string.off)));
         advancedChoice.setText(getString(R.string.advanced_effects_state,
