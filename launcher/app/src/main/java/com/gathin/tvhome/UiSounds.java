@@ -4,7 +4,7 @@ import android.content.Context;
 import android.media.AudioAttributes;
 import android.media.SoundPool;
 
-/** Plays the selected TV-interface sounds at 90% volume. */
+/** Plays the startup sound at 110% and UI clicks at 90% volume. */
 final class UiSounds {
     static final String PREF_KEY = "ui_sounds";
 
@@ -34,7 +34,7 @@ final class UiSounds {
                     startupLoaded = true;
                     if (startupPending) {
                         startupPending = false;
-                        play(startupSound);
+                        playStartupSound();
                     }
                 } else if (sampleId == clickSound) {
                     clickLoaded = true;
@@ -52,13 +52,13 @@ final class UiSounds {
             startupPending = true;
             return;
         }
-        play(startupSound);
+        playStartupSound();
     }
 
     static synchronized void playClick(Context context) {
         if (!enabled(context)) return;
         init(context);
-        if (clickLoaded) play(clickSound);
+        if (clickLoaded) pool.play(clickSound, 0.9f, 0.9f, 1, 0, 1.0f);
     }
 
     private static boolean enabled(Context context) {
@@ -66,7 +66,7 @@ final class UiSounds {
                 .getBoolean(PREF_KEY, true);
     }
 
-    private static void play(int sound) {
-        if (pool != null && sound != 0) pool.play(sound, 0.9f, 0.9f, 1, 0, 1.0f);
+    private static void playStartupSound() {
+        if (pool != null && startupSound != 0) pool.play(startupSound, 1.1f, 1.1f, 1, 0, 1.0f);
     }
 }
