@@ -4,7 +4,7 @@ import android.content.Context;
 import android.media.AudioAttributes;
 import android.media.SoundPool;
 
-/** Plays the startup sound at 110% and UI clicks at 90% volume. */
+/** Plays the startup sound at 100% and UI clicks at 90% volume. */
 final class UiSounds {
     static final String PREF_KEY = "ui_sounds";
 
@@ -67,6 +67,6 @@ final class UiSounds {
     }
 
     private static void playStartupSound() {
-        if (pool != null && startupSound != 0) pool.play(startupSound, 1.1f, 1.1f, 1, 0, 1.0f);
+        if (pool != null && startupSound != 0) pool.play(startupSound, 1.0f, 1.0f, 1, 0, 1.0f);
     }
 }
