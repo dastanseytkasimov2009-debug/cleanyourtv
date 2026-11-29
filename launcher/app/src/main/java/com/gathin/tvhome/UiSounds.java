@@ -28,19 +28,19 @@ final class UiSounds {
             AudioTrack track;
             switch (type) {
                 case LAUNCH:
-                    if (launchTrack == null) launchTrack = createChime(155, 590f, 1120f, 0.15f, true);
+                    if (launchTrack == null) launchTrack = createChime(155, 590f, 1120f, 0.24f, true);
                     track = launchTrack;
                     break;
                 case SELECT:
-                    if (selectTrack == null) selectTrack = createChime(82, 920f, 1260f, 0.095f, true);
+                    if (selectTrack == null) selectTrack = createChime(82, 920f, 1260f, 0.20f, true);
                     track = selectTrack;
                     break;
                 case BACK:
-                    if (backTrack == null) backTrack = createChime(90, 1040f, 690f, 0.085f, false);
+                    if (backTrack == null) backTrack = createChime(90, 1040f, 690f, 0.18f, false);
                     track = backTrack;
                     break;
                 default:
-                    if (focusTrack == null) focusTrack = createChime(58, 760f, 990f, 0.075f, false);
+                    if (focusTrack == null) focusTrack = createChime(58, 760f, 990f, 0.16f, false);
                     track = focusTrack;
                     break;
             }
