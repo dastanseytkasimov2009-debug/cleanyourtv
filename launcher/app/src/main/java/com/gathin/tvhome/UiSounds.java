@@ -1,83 +1,64 @@
 package com.gathin.tvhome;
 
 import android.content.Context;
-import android.media.AudioFormat;
-import android.media.AudioManager;
-import android.media.AudioTrack;
+import android.media.AudioAttributes;
+import android.media.SoundPool;
 
-/** Soft, layered TV-interface chimes synthesized locally. No copied Samsung audio assets. */
+/** Plays the selected TV-interface sounds at 90% volume. */
 final class UiSounds {
     static final String PREF_KEY = "ui_sounds";
-    static final int FOCUS = 0;
-    static final int LAUNCH = 1;
-    static final int SELECT = 2;
-    static final int BACK = 3;
 
-    private static final int SAMPLE_RATE = 22050;
-    private static AudioTrack focusTrack;
-    private static AudioTrack launchTrack;
-    private static AudioTrack selectTrack;
-    private static AudioTrack backTrack;
+    private static SoundPool pool;
+    private static int startupSound;
+    private static int clickSound;
+    private static boolean startupPending;
 
     private UiSounds() {}
 
-    static synchronized void play(Context context, int type) {
-        if (!context.getSharedPreferences(Config.SETTINGS_NAME, Context.MODE_PRIVATE)
-                .getBoolean(PREF_KEY, true)) return;
-        try {
-            AudioTrack track;
-            switch (type) {
-                case LAUNCH:
-                    if (launchTrack == null) launchTrack = createChime(155, 590f, 1120f, 0.24f, true);
-                    track = launchTrack;
-                    break;
-                case SELECT:
-                    if (selectTrack == null) selectTrack = createChime(82, 920f, 1260f, 0.20f, true);
-                    track = selectTrack;
-                    break;
-                case BACK:
-                    if (backTrack == null) backTrack = createChime(90, 1040f, 690f, 0.18f, false);
-                    track = backTrack;
-                    break;
-                default:
-                    if (focusTrack == null) focusTrack = createChime(58, 760f, 990f, 0.16f, false);
-                    track = focusTrack;
-                    break;
+    static synchronized void init(Context context) {
+        if (pool != null) return;
+        AudioAttributes attributes = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build();
+        pool = new SoundPool.Builder()
+                .setMaxStreams(2)
+                .setAudioAttributes(attributes)
+                .build();
+        pool.setOnLoadCompleteListener((soundPool, sampleId, status) -> {
+            synchronized (UiSounds.class) {
+                if (status == 0 && sampleId == startupSound && startupPending) {
+                    startupPending = false;
+                    play(startupSound);
+                }
             }
-            // Avoid stacking sounds while the remote is moving quickly through the grid.
-            if (track.getPlayState() == AudioTrack.PLAYSTATE_PLAYING) return;
-            track.setPlaybackHeadPosition(0);
-            track.play();
-        } catch (RuntimeException ignored) {
-            // Some TV firmware does not provide a usable AudioTrack output.
-        }
+        });
+        startupSound = pool.load(context.getApplicationContext(), R.raw.startup, 1);
+        clickSound = pool.load(context.getApplicationContext(), R.raw.ui_click_2, 1);
     }
 
-    private static AudioTrack createChime(int durationMs, float startHz, float endHz,
-                                           float volume, boolean bright) {
-        int count = SAMPLE_RATE * durationMs / 1000;
-        short[] pcm = new short[count];
-        for (int i = 0; i < count; i++) {
-            double t = i / (double) SAMPLE_RATE;
-            double progress = i / (double) Math.max(1, count - 1);
-            double frequency = startHz + (endHz - startHz) * progress;
-            double attack = Math.min(1.0, t / 0.004);
-            double release = Math.pow(1.0 - progress, 1.7);
-            double fundamental = Math.sin(2.0 * Math.PI * frequency * t);
-            double shimmer = Math.sin(2.0 * Math.PI * frequency * 2.01 * t) * (bright ? 0.20 : 0.11);
-            double sample = (fundamental + shimmer) * attack * release * volume;
-            pcm[i] = (short) (Math.max(-1.0, Math.min(1.0, sample)) * Short.MAX_VALUE);
+    static synchronized void playStartup(Context context) {
+        if (!enabled(context)) return;
+        init(context);
+        if (startupSound == 0) {
+            startupPending = true;
+            return;
         }
+        play(startupSound);
+    }
 
-        AudioTrack track = new AudioTrack(AudioManager.STREAM_MUSIC, SAMPLE_RATE,
-                AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT,
-                pcm.length * 2, AudioTrack.MODE_STATIC);
-        if (track.getState() != AudioTrack.STATE_INITIALIZED) {
-            track.release();
-            throw new IllegalStateException("AudioTrack initialization failed");
-        }
-        track.write(pcm, 0, pcm.length);
-        track.setVolume(1.0f);
-        return track;
+    static synchronized void playClick(Context context) {
+        if (!enabled(context)) return;
+        init(context);
+        if (clickSound != 0) play(clickSound);
+    }
+
+    private static boolean enabled(Context context) {
+        return context.getSharedPreferences(Config.SETTINGS_NAME, Context.MODE_PRIVATE)
+                .getBoolean(PREF_KEY, true);
+    }
+
+    private static void play(int sound) {
+        if (pool != null && sound != 0) pool.play(sound, 0.9f, 0.9f, 1, 0, 1.0f);
     }
 }

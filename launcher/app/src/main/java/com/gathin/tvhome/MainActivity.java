@@ -460,6 +460,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        UiSounds.init(this);
+        if (savedInstanceState == null) UiSounds.playStartup(this);
         setContentView(R.layout.activity_main);
         density = getResources().getDisplayMetrics().density;
         // config.xml, overlaid by config.json from a pushed theme (see Config and tools/theme.sh).
@@ -1476,9 +1478,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             int key = event.getKeyCode();
             if (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER
                     || key == KeyEvent.KEYCODE_NUMPAD_ENTER || key == KeyEvent.KEYCODE_BUTTON_A) {
-                UiSounds.play(this, UiSounds.SELECT);
-            } else if (key == KeyEvent.KEYCODE_BACK || key == KeyEvent.KEYCODE_ESCAPE) {
-                UiSounds.play(this, UiSounds.BACK);
+                UiSounds.playClick(this);
             }
         }
         if (tileMenuEnabled && !reordering && openPopup == null && cardPrompt == null
@@ -1851,7 +1851,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     public void onTileFocused(int position, View card) {
         lastFocused = position;
         String focusedKey = adapter.keyAt(position);
-        if (!focusedKey.equals(lastFocusedKey)) UiSounds.play(this, UiSounds.FOCUS);
+        if (!focusedKey.equals(lastFocusedKey)) UiSounds.playClick(this);
         lastFocusedKey = focusedKey;
         // Focus restored before the first layout (cold start): the tile has no size yet, and the glass
         // would be sized to 2*pad. Run again once the tile is laid out.
