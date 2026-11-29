@@ -1850,7 +1850,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     public void onTileFocused(int position, View card) {
         lastFocused = position;
-        String focusedKey = adapter.keyAt(position);\n        if (!focusedKey.equals(lastFocusedKey)) UiSounds.play(this, UiSounds.FOCUS);\n        lastFocusedKey = focusedKey;
+        String focusedKey = adapter.keyAt(position);
+        if (!focusedKey.equals(lastFocusedKey)) UiSounds.play(this, UiSounds.FOCUS);
+        lastFocusedKey = focusedKey;
         // Focus restored before the first layout (cold start): the tile has no size yet, and the glass
         // would be sized to 2*pad. Run again once the tile is laid out.
         if (card.getWidth() == 0) {
