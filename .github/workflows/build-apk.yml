@@ -17,6 +17,14 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Download interface sounds
+        run: |
+          mkdir -p launcher/app/src/main/res/raw
+          curl -fL --retry 3 https://www.myinstants.com/media/sounds/startup-sound-soft.mp3 -o launcher/app/src/main/res/raw/startup.mp3
+          curl -fL --retry 3 https://www.myinstants.com/media/sounds/ui-click-2.mp3 -o launcher/app/src/main/res/raw/ui_click_2.mp3
+          test -s launcher/app/src/main/res/raw/startup.mp3
+          test -s launcher/app/src/main/res/raw/ui_click_2.mp3
+
       - name: Build APK
         working-directory: launcher
         run: |
