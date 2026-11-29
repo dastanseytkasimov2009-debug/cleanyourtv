@@ -26,5 +26,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Gathin-TV-Home-3.6
+          name: Gathin-TV-Home-3.7
           path: launcher/app/build/outputs/apk/release/*.apk
